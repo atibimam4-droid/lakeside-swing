@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lakeside Swing — Romantic Seasonal Sanctuary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --season-accent: #10b981;
+      --season-glow: rgba(16, 185, 129, 0.35);
+      --season-btn-start: #10b981;
+      --season-btn-end: #059669;
+      --season-btn-text: #ffffff;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      min-height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background-color: #050811;
+      color: #f1f5f9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Full-Screen Immersive Viewport (100vw x 100vh) */
+    .app-shell {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      min-height: 100vh;
+      overflow: hidden;
+      background: #070c18;
+    }
+
+    /* Force Landscape View on Mobile Portrait Screens */
+    @media screen and (max-width: 920px) and (orientation: portrait) {
+      .app-shell {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 100vh;
+        height: 100vw;
+        min-height: 100vw;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+      }
+
+      .control-panel {
+        max-height: 76vw;
+        padding: 10px 12px;
+      }
+    }
+
+    /* Full-Bleed Scenic Canvas Container */
+    .scenic-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070c18;
+    }
+
+    #scenicCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Cinematic Edge Vignette */
+    .scenic-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 45%,
+        transparent 58%,
+        rgba(3, 6, 14, 0.36) 100%
+      );
+      box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.38);
+    }
+
+    /* Top Banner: ONLY Male & Female Couple Names */
+    .couple-banner {
+      background: rgba(7, 12, 24, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.45),
+        0 0 26px var(--season-glow);
+      transition: all 0.5s ease;
+    }
+
+    .couple-name-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 700;
+      letter-spacing: 0.025em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.24); }
+    }
+
+    .heart-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: heartPulse 1.7s ease-in-out infinite;
+      filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.65));
+    }
+
+    /* Floating Bottom Glassmorphic Control Dock */
+    .control-dock-wrapper {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      padding: 10px 12px 12px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .control-dock-wrapper.collapsed {
+      transform: translateY(calc(100% + 24px));
+      opacity: 0;
+    }
+
+    .control-panel {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 1040px;
+      background: rgba(9, 14, 26, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.68);
+      max-height: 54vh;
+      overflow-y: auto;
+    }
+
+    .field-input {
+      background: rgba(5, 9, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--season-accent);
+      box-shadow: 0 0 0 3px var(--season-glow);
+    }
+
+    .season-btn {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      transition: all 0.22s ease;
+      cursor: pointer;
+    }
+
+    .season-btn:hover {
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+    }
+
+    .season-btn.active {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: var(--season-accent);
+      color: #ffffff;
+      box-shadow: 0 0 18px var(--season-glow);
+    }
+
+    .song-select {
+      background: rgba(5, 9, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .song-select:focus {
+      outline: none;
+      border-color: var(--season-accent);
+      box-shadow: 0 0 0 3px var(--season-glow);
+    }
+
+    .song-select option {
+      background: #0b1120;
+      color: #f8fafc;
+    }
+
+    .ok-action-btn {
+      background: linear-gradient(135deg, var(--season-btn-start) 0%, var(--season-btn-end) 100%);
+      color: var(--season-btn-text);
+      font-weight: 700;
+      box-shadow: 0 8px 24px var(--season-glow);
+      transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .ok-action-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .ok-action-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Hidden Looping Audio Player for Preset Songs in assets/ -->
+    <audio id="bgMusicPlayer" loop preload="none"></audio>
+
+    <!-- Full-Screen Scenic Canvas Viewport -->
+    <main class="scenic-frame" id="scenicFrame">
+      <canvas id="scenicCanvas" width="1280" height="840"></canvas>
+      <div class="scenic-vignette"></div>
+
+      <!-- Top-Left Mood & Auto Cycle Pill -->
+      <div class="hidden sm:flex items-center gap-2 absolute top-4 left-4 z-20">
+        <div class="bg-black/45 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-full text-white/90 text-xs flex items-center gap-2">
+          <span id="sceneMoodDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="sceneMoodLabel" class="font-medium">Bright Summer Sun &amp; Flocks</span>
+        </div>
+        <button
+          id="autoCycleBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/15 text-xs text-white/85 hover:text-white transition cursor-pointer"
+          title="Cycle through all four seasons automatically"
+        >
+          Auto: Off
+        </button>
+      </div>
+
+      <!-- Top-Center Banner: ONLY Male & Female Couple Names -->
+      <div class="absolute top-3 sm:top-4 left-0 right-0 flex justify-center px-3 pointer-events-none z-10">
+        <div class="couple-banner px-5 sm:px-7 py-1.5 sm:py-2.5 rounded-full flex items-center gap-2.5 sm:gap-3 text-white max-w-[68%]">
+          <span id="bannerMale" class="couple-name-text text-xl sm:text-2xl md:text-3xl text-white truncate">Adam</span>
+          <span class="heart-icon text-rose-400 text-base sm:text-xl shrink-0" aria-hidden="true">♥</span>
+          <span id="bannerFemale" class="couple-name-text text-xl sm:text-2xl md:text-3xl text-white truncate">Eve</span>
+        </div>
+      </div>
+
+      <!-- Top-Right Floating Controls: Music Toggle & Dock Collapse/Expand -->
+      <div class="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 flex items-center gap-2">
+        <button
+          id="musicToggleBtn"
+          type="button"
+          class="hidden px-3 py-1.5 sm:py-2 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-emerald-300 text-xs font-semibold shadow-lg transition cursor-pointer flex items-center gap-1.5"
+          title="Play or Pause selected song"
+        >
+          <span id="musicToggleIcon">▶</span>
+          <span id="musicToggleText">Play</span>
+        </button>
+
+        <button
+          id="toggleDockBtn"
+          type="button"
+          class="px-3.5 py-1.5 sm:py-2 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-lg transition cursor-pointer flex items-center gap-1.5"
+          title="Show or Hide Controls"
+        >
+          <span id="toggleDockIcon">✕</span>
+          <span id="toggleDockText">Hide Controls</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Floating Bottom Glassmorphic Control Dock -->
+    <div class="control-dock-wrapper" id="controlDockWrapper">
+      <aside class="control-panel p-3.5 sm:p-4 flex flex-col gap-3" aria-label="Couple, Season, and Music Controls">
+        <div class="grid grid-cols-12 gap-2 sm:gap-3 items-end">
+          <!-- Male Partner Name -->
+          <div class="col-span-3 flex flex-col gap-1">
+            <label for="maleNameInput" class="text-[11px] font-medium text-slate-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              Male Name
+            </label>
+            <input
+              id="maleNameInput"
+              type="text"
+              maxlength="24"
+              value="Adam"
+              placeholder="Male name..."
+              class="field-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm"
+            />
+          </div>
+
+          <!-- Female Partner Name -->
+          <div class="col-span-3 flex flex-col gap-1">
+            <label for="femaleNameInput" class="text-[11px] font-medium text-slate-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+              Female Name
+            </label>
+            <input
+              id="femaleNameInput"
+              type="text"
+              maxlength="24"
+              value="Eve"
+              placeholder="Female name..."
+              class="field-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm"
+            />
+          </div>
+
+          <!-- 10 Preset Songs Dropdown -->
+          <div class="col-span-4 flex flex-col gap-1">
+            <label for="songSelectDropdown" class="text-[11px] font-medium text-slate-300 flex items-center gap-1.5">
+              <span>🎵</span>
+              <span>Select Song (1–10)</span>
+            </label>
+            <div class="relative">
+              <select
+                id="songSelectDropdown"
+                class="song-select w-full px-3 py-2 pr-8 rounded-xl text-xs sm:text-sm appearance-none"
+              >
+                <option value="">None (Silent)</option>
+                <option value="assets/song1.mp3">1. Tere Bin - Atif Aslam</option>
+                <option value="assets/song2.mp3">2. Humsafar - QB &amp; Atif Aslam</option>
+                <option value="assets/song3.mp3">3. Sajni - Strings</option>
+                <option value="assets/song4.mp3">4. Kaho (Aise Kyun) - Taha G</option>
+                <option value="assets/song5.mp3">5. Baarishein - Atif Aslam</option>
+                <option value="assets/song6.mp3">6. Pehli Dafa - Asim Azhar</option>
+                <option value="assets/song7.mp3">7. Agar Tum Saath Ho - Alka Yagnik &amp; Arijit Singh</option>
+                <option value="assets/song8.mp3">8. Tera Hone Laga Hoon - Atif Aslam &amp; Alisha Chinai</option>
+                <option value="assets/song9.mp3">9. Tu Jaane Na - Atif Aslam</option>
+                <option value="assets/song10.mp3">10. Apna Bana Le - Arijit Singh</option>
+              </select>
+              <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-400 text-[10px]">
+                ▼
+              </span>
+            </div>
+          </div>
+
+          <!-- OK Action Button -->
+          <div class="col-span-2">
+            <button
+              id="confirmOkBtn"
+              type="button"
+              class="ok-action-btn w-full py-2 px-4 rounded-xl text-xs sm:text-sm uppercase tracking-widest"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Row: 4 Season Buttons + Status -->
+        <div class="flex flex-row items-center justify-between gap-2 pt-1 border-t border-white/10">
+          <div class="grid grid-cols-4 gap-1.5 sm:gap-2 flex-1 max-w-lg" role="group" aria-label="Seasons">
+            <button type="button" data-season="spring" class="season-btn py-1.5 px-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5">
+              <span>🌸</span>
+              <span>Spring</span>
+            </button>
+            <button type="button" data-season="summer" class="season-btn active py-1.5 px-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5">
+              <span>☀️</span>
+              <span>Summer</span>
+            </button>
+            <button type="button" data-season="autumn" class="season-btn py-1.5 px-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5">
+              <span>🍂</span>
+              <span>Autumn</span>
+            </button>
+            <button type="button" data-season="winter" class="season-btn py-1.5 px-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5">
+              <span>🌙</span>
+              <span>Winter</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <span id="activeSeasonBadge" class="hidden">Summer</span>
+            <p id="statusText" class="text-[11px] text-slate-300 truncate">
+              Choose names, season &amp; song, then tap <span class="text-white font-semibold">OK</span>.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- High-Resolution Full-Viewport Canvas (1280x840) ---
+      const canvas = document.getElementById('scenicCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1280;
+      const H = 840;
+
+      // DOM References
+      const maleInput = document.getElementById('maleNameInput');
+      const femaleInput = document.getElementById('femaleNameInput');
+      const bannerMale = document.getElementById('bannerMale');
+      const bannerFemale = document.getElementById('bannerFemale');
+      const activeSeasonBadge = document.getElementById('activeSeasonBadge');
+      const sceneMoodDot = document.getElementById('sceneMoodDot');
+      const sceneMoodLabel = document.getElementById('sceneMoodLabel');
+      const confirmOkBtn = document.getElementById('confirmOkBtn');
+      const autoCycleBtn = document.getElementById('autoCycleBtn');
+      const statusText = document.getElementById('statusText');
+      const seasonButtons = Array.from(document.querySelectorAll('.season-btn'));
+
+      // Dock Collapse/Expand Controls
+      const controlDockWrapper = document.getElementById('controlDockWrapper');
+      const toggleDockBtn = document.getElementById('toggleDockBtn');
+      const toggleDockIcon = document.getElementById('toggleDockIcon');
+      const toggleDockText = document.getElementById('toggleDockText');
+      let isDockCollapsed = false;
+
+      function setDockCollapsed(collapsed) {
+        isDockCollapsed = collapsed;
+        controlDockWrapper.classList.toggle('collapsed', collapsed);
+        toggleDockIcon.textContent = collapsed ? '⚙' : '✕';
+        toggleDockText.textContent = collapsed ? 'Controls' : 'Hide Controls';
+      }
+
+      toggleDockBtn.addEventListener('click', () => {
+        setDockCollapsed(!isDockCollapsed);
+      });
+
+      // Audio References
+      const bgMusicPlayer = document.getElementById('bgMusicPlayer');
+      const songSelectDropdown = document.getElementById('songSelectDropdown');
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const musicToggleIcon = document.getElementById('musicToggleIcon');
+      const musicToggleText = document.getElementById('musicToggleText');
+
+      let activeSongPath = '';
+
+      // --- Deterministic PRNG ---
+      function mulberry32(seed) {
+        return function () {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rng = mulberry32(202509);
+
+      // --- Color Helpers ---
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+      function lerpColor(c1, c2, t) {
+        return [
+          Math.round(lerp(c1[0], c2[0], t)),
+          Math.round(lerp(c1[1], c2[1], t)),
+          Math.round(lerp(c1[2], c2[2], t))
+        ];
+      }
+      function rgba(c, a = 1) {
+        return `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+      }
+      function cloneSeason(s) {
+        return {
+          ...s,
+          skyTop: [...s.skyTop],
+          skyMid: [...s.skyMid],
+          skyHorizon: [...s.skyHorizon],
+          sunCore: [...s.sunCore],
+          sunHalo: [...s.sunHalo],
+          farMountain: [...s.farMountain],
+          nearRidge: [...s.nearRidge],
+          waterTop: [...s.waterTop],
+          waterMid: [...s.waterMid],
+          waterBottom: [...s.waterBottom],
+          sparkle: [...s.sparkle],
+          grassBright: [...s.grassBright],
+          grassMid: [...s.grassMid],
+          grassShadow: [...s.grassShadow],
+          trunkDark: [...s.trunkDark],
+          trunkMid: [...s.trunkMid],
+          trunkLight: [...s.trunkLight],
+          mossColor: [...s.mossColor],
+          foliage: s.foliage.map((col) => [...col]),
+          particleColor: [...s.particleColor]
+        };
+      }
+
+      // --- Four Rich Seasonal Themes ---
+      const SEASONS = {
+        spring: {
+          name: 'Spring',
+          mood: 'Spring Blossoms, Butterflies & Birds',
+          dotClass: 'bg-pink-400',
+          accent: '#f472b6',
+          glow: 'rgba(244, 114, 182, 0.36)',
+          btnStart: '#f472b6',
+          btnEnd: '#db2777',
+          btnText: '#ffffff',
+          skyTop: [120, 195, 248],
+          skyMid: [182, 226, 250],
+          skyHorizon: [248, 232, 238],
+          sunCore: [255, 250, 235],
+          sunHalo: [255, 235, 200],
+          celestial: 'sun',
+          starAlpha: 0.0,
+          farMountain: [135, 168, 196],
+          nearRidge: [96, 146, 128],
+          waterTop: [118, 192, 212],
+          waterMid: [76, 158, 184],
+          waterBottom: [48, 118, 146],
+          sparkle: [255, 252, 245],
+          grassBright: [134, 212, 92],
+          grassMid: [86, 166, 68],
+          grassShadow: [44, 98, 46],
+          trunkDark: [64, 44, 34],
+          trunkMid: [96, 68, 52],
+          trunkLight: [134, 98, 74],
+          mossColor: [110, 178, 86],
+          foliage: [
+            [92, 174, 88],
+            [148, 212, 114],
+            [248, 184, 208],
+            [255, 224, 236]
+          ],
+          leafDensity: 1.0,
+          snowAmount: 0.0,
+          sunRays: 0.24,
+          birdCount: 14,
+          butterflyCount: 8,
+          winterClothes: 0.0,
+          particleMode: 'petals',
+          particleColor: [255, 204, 224]
+        },
+        summer: {
+          name: 'Summer',
+          mood: 'Bright Summer Sun & Flocks',
+          dotClass: 'bg-emerald-400',
+          accent: '#10b981',
+          glow: 'rgba(16, 185, 129, 0.36)',
+          btnStart: '#10b981',
+          btnEnd: '#059669',
+          btnText: '#ffffff',
+          skyTop: [78, 168, 240],
+          skyMid: [152, 216, 248],
+          skyHorizon: [232, 248, 226],
+          sunCore: [255, 254, 232],
+          sunHalo: [255, 242, 185],
+          celestial: 'sun',
+          starAlpha: 0.0,
+          farMountain: [104, 152, 178],
+          nearRidge: [64, 126, 98],
+          waterTop: [78, 184, 196],
+          waterMid: [42, 146, 166],
+          waterBottom: [24, 102, 126],
+          sparkle: [255, 255, 242],
+          grassBright: [148, 218, 72],
+          grassMid: [88, 164, 52],
+          grassShadow: [38, 86, 36],
+          trunkDark: [56, 38, 26],
+          trunkMid: [88, 62, 42],
+          trunkLight: [128, 92, 62],
+          mossColor: [104, 176, 64],
+          foliage: [
+            [48, 118, 42],
+            [86, 168, 56],
+            [144, 212, 74],
+            [196, 236, 112]
+          ],
+          leafDensity: 1.0,
+          snowAmount: 0.0,
+          sunRays: 0.34,
+          birdCount: 16,
+          butterflyCount: 4,
+          winterClothes: 0.0,
+          particleMode: 'motes',
+          particleColor: [248, 255, 200]
+        },
+        autumn: {
+          name: 'Autumn',
+          mood: 'Golden Sunset & Falling Leaves',
+          dotClass: 'bg-amber-400',
+          accent: '#f59e0b',
+          glow: 'rgba(245, 158, 11, 0.38)',
+          btnStart: '#f59e0b',
+          btnEnd: '#d97706',
+          btnText: '#0f172a',
+          skyTop: [118, 112, 164],
+          skyMid: [224, 152, 108],
+          skyHorizon: [252, 212, 142],
+          sunCore: [255, 236, 182],
+          sunHalo: [255, 182, 104],
+          celestial: 'sunset',
+          starAlpha: 0.08,
+          farMountain: [128, 112, 134],
+          nearRidge: [108, 86, 68],
+          waterTop: [126, 148, 156],
+          waterMid: [76, 114, 128],
+          waterBottom: [44, 78, 94],
+          sparkle: [255, 224, 156],
+          grassBright: [198, 176, 68],
+          grassMid: [142, 124, 48],
+          grassShadow: [74, 62, 32],
+          trunkDark: [54, 34, 24],
+          trunkMid: [86, 56, 38],
+          trunkLight: [124, 82, 54],
+          mossColor: [132, 124, 54],
+          foliage: [
+            [168, 58, 26],
+            [218, 102, 34],
+            [244, 158, 46],
+            [252, 204, 78]
+          ],
+          leafDensity: 0.86,
+          snowAmount: 0.0,
+          sunRays: 0.30,
+          birdCount: 11,
+          butterflyCount: 0,
+          winterClothes: 0.25,
+          particleMode: 'leaves',
+          particleColor: [236, 126, 42]
+        },
+        winter: {
+          name: 'Winter',
+          mood: 'Starlit Moonlit Night & Snowfall',
+          dotClass: 'bg-sky-300',
+          accent: '#38bdf8',
+          glow: 'rgba(56, 189, 248, 0.38)',
+          btnStart: '#38bdf8',
+          btnEnd: '#0284c7',
+          btnText: '#081222',
+          skyTop: [10, 18, 38],
+          skyMid: [22, 38, 72],
+          skyHorizon: [48, 74, 116],
+          sunCore: [252, 254, 255],
+          sunHalo: [186, 218, 255],
+          celestial: 'moon',
+          starAlpha: 1.0,
+          farMountain: [32, 48, 78],
+          nearRidge: [24, 38, 64],
+          waterTop: [28, 48, 82],
+          waterMid: [18, 34, 62],
+          waterBottom: [12, 24, 46],
+          sparkle: [224, 242, 255],
+          grassBright: [226, 238, 252],
+          grassMid: [178, 202, 228],
+          grassShadow: [102, 128, 162],
+          trunkDark: [26, 30, 42],
+          trunkMid: [44, 52, 68],
+          trunkLight: [78, 92, 116],
+          mossColor: [148, 174, 206],
+          foliage: [
+            [64, 78, 98],
+            [92, 110, 134],
+            [148, 172, 198],
+            [218, 234, 250]
+          ],
+          leafDensity: 0.14,
+          snowAmount: 1.0,
+          sunRays: 0.12,
+          birdCount: 0,
+          butterflyCount: 0,
+          winterClothes: 1.0,
+          particleMode: 'snow',
+          particleColor: [244, 250, 255]
+        }
+      };
+
+      const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
+      let activeSeason = 'summer';
+      let pendingSeason = 'summer';
+      let autoCycle = false;
+      let autoTimer = 0;
+
+      const current = cloneSeason(SEASONS.summer);
+
+      // --- Pre-generated Scenic Elements ---
+      const stars = [];
+      for (let i = 0; i < 200; i++) {
+        stars.push({
+          x: rng() * W,
+          y: 12 + rng() * 355,
+          r: 0.8 + rng() * 2.1,
+          speed: 1.4 + rng() * 3.2,
+          phase: rng() * Math.PI * 2
+        });
+      }
+
+      const backFoliage = [];
+      const frontFoliage = [];
+      for (let i = 0; i < 310; i++) {
+        const isTop = rng() < 0.66;
+        const cluster = {
+          x: isTop ? rng() * (W - 30) : W * 0.68 + rng() * (W * 0.34),
+          y: isTop ? -18 + rng() * 195 : 35 + rng() * 395,
+          rx: 25 + rng() * 42,
+          ry: 16 + rng() * 27,
+          rot: (rng() - 0.5) * 0.65,
+          ci: Math.floor(rng() * 4),
+          phase: rng() * Math.PI * 2
+        };
+        if (i % 2 === 0) backFoliage.push(cluster);
+        else frontFoliage.push(cluster);
+      }
+
+      const vines = [];
+      for (let i = 0; i < 86; i++) {
+        const x = 18 + rng() * (W * 0.78);
+        vines.push({
+          x,
+          y: 42 + rng() * 102,
+          len: x < W * 0.38 ? 100 + rng() * 175 : 44 + rng() * 110,
+          ci: Math.floor(rng() * 4),
+          phase: rng() * Math.PI * 2,
+          thickness: 1.6 + rng() * 1.3
+        });
+      }
+
+      const grassBlades = [];
+      for (let i = 0; i < 460; i++) {
+        grassBlades.push({
+          x: 10 + rng() * (W - 110),
+          y: 614 + rng() * 220,
+          h: 10 + rng() * 18,
+          lean: (rng() - 0.5) * 11,
+          phase: rng() * Math.PI * 2,
+          hasFlower: rng() > 0.85,
+          flowerHue: Math.floor(rng() * 3)
+        });
+      }
+
+      const sparkles = [];
+      for (let i = 0; i < 160; i++) {
+        sparkles.push({
+          x: 24 + rng() * (W - 170),
+          y: 390 + rng() * 214,
+          speed: 1.5 + rng() * 2.8,
+          phase: rng() * Math.PI * 2,
+          w: 6 + rng() * 14
+        });
+      }
+
+      const floatingWaterLeaves = [];
+      for (let i = 0; i < 26; i++) {
+        floatingWaterLeaves.push({
+          x: 40 + rng() * (W - 250),
+          y: 402 + rng() * 192,
+          rx: 5.5 + rng() * 4.5,
+          ry: 2.6 + rng() * 2.2,
+          ci: Math.floor(rng() * 4),
+          phase: rng() * Math.PI * 2
+        });
+      }
+
+      const birds = [];
+      for (let i = 0; i < 16; i++) {
+        birds.push({
+          baseX: rng() * W,
+          baseY: 78 + rng() * 170,
+          speed: 26 + rng() * 26,
+          wingSpeed: 7.5 + rng() * 3.5,
+          scale: 0.7 + rng() * 0.55,
+          phase: rng() * Math.PI * 2,
+          flockOffset: (i % 5) * 20
+        });
+      }
+
+      const butterflies = [];
+      for (let i = 0; i < 8; i++) {
+        butterflies.push({
+          x: 140 + rng() * 820,
+          y: 430 + rng() * 280,
+          vx: (rng() - 0.5) * 30,
+          vy: (rng() - 0.5) * 18,
+          wingPhase: rng() * Math.PI * 2,
+          color: i % 2 === 0 ? [255, 214, 102] : [255, 175, 204]
+        });
+      }
+
+      const particles = [];
+      for (let i = 0; i < 110; i++) {
+        particles.push({
+          x: rng() * W,
+          y: rng() * H,
+          vx: -0.9 - rng() * 1.5,
+          vy: 0.8 + rng() * 1.9,
+          size: 2.6 + rng() * 4.0,
+          rot: rng() * Math.PI * 2,
+          vrot: (rng() - 0.5) * 0.065,
+          ci: Math.floor(rng() * 4),
+          phase: rng() * Math.PI * 2
+        });
+      }
+
+      // --- Preset 10-Song Selector & Playback Controls ---
+      function updateMusicButtonUI() {
+        if (!activeSongPath) {
+          musicToggleBtn.classList.add('hidden');
+          return;
+        }
+        musicToggleBtn.classList.remove('hidden');
+        if (bgMusicPlayer.paused) {
+          musicToggleIcon.textContent = '▶';
+          musicToggleText.textContent = 'Play';
+        } else {
+          musicToggleIcon.textContent = '❚❚';
+          musicToggleText.textContent = 'Pause';
+        }
+      }
+
+      musicToggleBtn.addEventListener('click', () => {
+        if (!activeSongPath) return;
+        if (bgMusicPlayer.paused) {
+          bgMusicPlayer.play().then(updateMusicButtonUI).catch(() => {
+            statusText.innerHTML = `Add <span class="text-amber-300 font-semibold">${escapeHtml(activeSongPath)}</span> in your repo to play.`;
+          });
+        } else {
+          bgMusicPlayer.pause();
+          updateMusicButtonUI();
+        }
+      });
+
+      // --- Smooth Seasonal Theme Interpolation ---
+      function updateVisualInterpolation(dt) {
+        const target = SEASONS[activeSeason];
+        const k = Math.min(1, dt * 3.0);
+
+        current.skyTop = lerpColor(current.skyTop, target.skyTop, k);
+        current.skyMid = lerpColor(current.skyMid, target.skyMid, k);
+        current.skyHorizon = lerpColor(current.skyHorizon, target.skyHorizon, k);
+        current.sunCore = lerpColor(current.sunCore, target.sunCore, k);
+        current.sunHalo = lerpColor(current.sunHalo, target.sunHalo, k);
+        current.farMountain = lerpColor(current.farMountain, target.farMountain, k);
+        current.nearRidge = lerpColor(current.nearRidge, target.nearRidge, k);
+        current.waterTop = lerpColor(current.waterTop, target.waterTop, k);
+        current.waterMid = lerpColor(current.waterMid, target.waterMid, k);
+        current.waterBottom = lerpColor(current.waterBottom, target.waterBottom, k);
+        current.sparkle = lerpColor(current.sparkle, target.sparkle, k);
+        current.grassBright = lerpColor(current.grassBright, target.grassBright, k);
+        current.grassMid = lerpColor(current.grassMid, target.grassMid, k);
+        current.grassShadow = lerpColor(current.grassShadow, target.grassShadow, k);
+        current.trunkDark = lerpColor(current.trunkDark, target.trunkDark, k);
+        current.trunkMid = lerpColor(current.trunkMid, target.trunkMid, k);
+        current.trunkLight = lerpColor(current.trunkLight, target.trunkLight, k);
+        current.mossColor = lerpColor(current.mossColor, target.mossColor, k);
+        current.particleColor = lerpColor(current.particleColor, target.particleColor, k);
+
+        for (let i = 0; i < 4; i++) {
+          current.foliage[i] = lerpColor(current.foliage[i], target.foliage[i], k);
+        }
+
+        current.leafDensity = lerp(current.leafDensity, target.leafDensity, k);
+        current.snowAmount = lerp(current.snowAmount, target.snowAmount, k);
+        current.sunRays = lerp(current.sunRays, target.sunRays, k);
+        current.starAlpha = lerp(current.starAlpha, target.starAlpha, k);
+        current.winterClothes = lerp(current.winterClothes, target.winterClothes, k);
+        current.celestial = target.celestial;
+        current.birdCount = target.birdCount;
+        current.butterflyCount = target.butterflyCount;
+        current.particleMode = target.particleMode;
+      }
+
+      // --- Main Ultra-Realistic Scenic Renderer ---
+      function drawScene(t, swingRad, dt) {
+        const v = current;
+        const wind = Math.sin(t * 1.05) * 0.55 + Math.cos(t * 1.95) * 0.22;
+        const HORIZON_Y = 384;
+        const SHORE_Y = 610;
+
+        // 1. Sky Gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, HORIZON_Y);
+        skyGrad.addColorStop(0, rgba(v.skyTop));
+        skyGrad.addColorStop(0.56, rgba(v.skyMid));
+        skyGrad.addColorStop(1, rgba(v.skyHorizon));
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, HORIZON_Y + 4);
+
+        // 2. Twinkling Night Stars
+        if (v.starAlpha > 0.02) {
+          for (let i = 0; i < stars.length; i++) {
+            const st = stars[i];
+            const twinkle = 0.4 + 0.6 * Math.sin(t * st.speed + st.phase);
+            const alpha = v.starAlpha * twinkle;
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (st.r > 2.2 && twinkle > 0.85) {
+              ctx.strokeStyle = `rgba(220, 238, 255, ${(alpha * 0.65).toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(st.x - 5.5, st.y);
+              ctx.lineTo(st.x + 5.5, st.y);
+              ctx.moveTo(st.x, st.y - 5.5);
+              ctx.lineTo(st.x, st.y + 5.5);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 3. Sun / Sunset / Large Luminous Full Moon
+        const orbX = v.celestial === 'moon' ? 375 : (v.celestial === 'sunset' ? 330 : 355);
+        const orbY = v.celestial === 'moon' ? 148 : (v.celestial === 'sunset' ? 250 : 182);
+        const orbRadius = v.celestial === 'moon' ? 58 : (v.celestial === 'sunset' ? 48 : 40);
+
+        const halo = ctx.createRadialGradient(orbX, orbY, orbRadius * 0.25, orbX, orbY, orbRadius * 5.8);
+        halo.addColorStop(0, rgba(v.sunCore, 0.96));
+        halo.addColorStop(0.28, rgba(v.sunHalo, 0.46));
+        halo.addColorStop(0.65, rgba(v.sunHalo, 0.14));
+        halo.addColorStop(1, rgba(v.sunHalo, 0));
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, W, HORIZON_Y);
+
+        ctx.save();
+        ctx.fillStyle = rgba(v.sunCore, 0.98);
+        ctx.beginPath();
+        ctx.arc(orbX, orbY, orbRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (v.celestial === 'moon') {
+          ctx.fillStyle = 'rgba(176, 198, 232, 0.28)';
+          ctx.beginPath();
+          ctx.arc(orbX - 16, orbY - 12, 13, 0, Math.PI * 2);
+          ctx.arc(orbX + 18, orbY + 10, 16, 0, Math.PI * 2);
+          ctx.arc(orbX - 6, orbY + 22, 9, 0, Math.PI * 2);
+          ctx.arc(orbX + 10, orbY - 22, 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 4. Drifting Clouds
+        drawDriftingClouds(t, v);
+
+        // 5. Flying Birds in Sky
+        if (v.birdCount > 0) {
+          drawBirds(t, v);
+        }
+
+        // 6. Distant Mountain Range & Tree-Lined Shore
+        ctx.fillStyle = rgba(v.farMountain, 0.84);
+        ctx.beginPath();
+        ctx.moveTo(0, HORIZON_Y);
+        for (let x = 0; x <= W; x += 24) {
+          const h =
+            26 +
+            Math.sin(x * 0.0042 + 0.6) * 24 +
+            Math.cos(x * 0.0105) * 14 +
+            Math.sin(x * 0.024) * 5;
+          ctx.lineTo(x, HORIZON_Y - h);
+        }
+        ctx.lineTo(W, HORIZON_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = rgba(v.nearRidge, 0.94);
+        ctx.beginPath();
+        ctx.moveTo(0, HORIZON_Y);
+        for (let x = 0; x <= W; x += 14) {
+          const h =
+            13 +
+            Math.sin(x * 0.0085 + 2.1) * 10 +
+            Math.abs(Math.sin(x * 0.044)) * 9;
+          ctx.lineTo(x, HORIZON_Y - h);
+        }
+        ctx.lineTo(W, HORIZON_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        // 7. Lake Water with Shimmering Reflections & Ripples
+        const waterGrad = ctx.createLinearGradient(0, HORIZON_Y, 0, SHORE_Y);
+        waterGrad.addColorStop(0, rgba(v.waterTop));
+        waterGrad.addColorStop(0.5, rgba(v.waterMid));
+        waterGrad.addColorStop(1, rgba(v.waterBottom));
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, HORIZON_Y, W, SHORE_Y - HORIZON_Y + 4);
+
+        const pathGrad = ctx.createRadialGradient(orbX, 496, 16, orbX, 496, 250);
+        pathGrad.addColorStop(0, rgba(v.sparkle, v.celestial === 'moon' ? 0.52 : 0.56));
+        pathGrad.addColorStop(0.5, rgba(v.sparkle, 0.22));
+        pathGrad.addColorStop(1, rgba(v.sparkle, 0));
+        ctx.fillStyle = pathGrad;
+        ctx.fillRect(40, HORIZON_Y + 4, 680, SHORE_Y - HORIZON_Y - 8);
+
+        for (let y = HORIZON_Y + 7; y < SHORE_Y - 4; y += 7) {
+          const depth = (y - HORIZON_Y) / (SHORE_Y - HORIZON_Y);
+          const wave = Math.sin(y * 0.14 + t * 2.1) * (4 + depth * 8);
+          ctx.strokeStyle = rgba(v.sparkle, 0.06 + depth * 0.09);
+          ctx.lineWidth = 1.2 + depth * 1.4;
+          ctx.beginPath();
+          ctx.moveTo(20 + wave, y);
+          ctx.lineTo(W - 95 - wave, y);
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < sparkles.length; i++) {
+          const sp = sparkles[i];
+          const pulse = Math.max(0, Math.sin(t * sp.speed + sp.phase));
+          if (pulse > 0.25) {
+            ctx.fillStyle = rgba(v.sparkle, pulse * 0.85);
+            ctx.beginPath();
+            ctx.ellipse(
+              sp.x + Math.sin(t + sp.phase) * 4,
+              sp.y,
+              sp.w * pulse,
+              1.6,
+              0,
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+          }
+        }
+
+        if (activeSeason === 'autumn') {
+          for (let i = 0; i < floatingWaterLeaves.length; i++) {
+            const fl = floatingWaterLeaves[i];
+            const fx = fl.x + Math.sin(t * 0.9 + fl.phase) * 7;
+            const fy = fl.y + Math.cos(t * 1.3 + fl.phase) * 1.8;
+            ctx.fillStyle = rgba(v.foliage[fl.ci], 0.9);
+            ctx.beginPath();
+            ctx.ellipse(fx, fy, fl.rx, fl.ry, Math.sin(t + fl.phase) * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 8. Lush / Snowy Foreground Grassy Bank
+        const grassGrad = ctx.createLinearGradient(0, SHORE_Y, 0, H);
+        grassGrad.addColorStop(0, rgba(v.grassBright));
+        grassGrad.addColorStop(0.55, rgba(v.grassMid));
+        grassGrad.addColorStop(1, rgba(v.grassShadow));
+        ctx.fillStyle = grassGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, SHORE_Y + 4);
+        ctx.quadraticCurveTo(W * 0.48, SHORE_Y - 12, W, SHORE_Y + 6);
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+
+        const bankShadow = ctx.createRadialGradient(640, 720, 40, 640, 720, 440);
+        bankShadow.addColorStop(0, rgba(v.grassShadow, 0.58));
+        bankShadow.addColorStop(0.7, rgba(v.grassShadow, 0.25));
+        bankShadow.addColorStop(1, rgba(v.grassShadow, 0));
+        ctx.fillStyle = bankShadow;
+        ctx.fillRect(60, SHORE_Y, W - 60, H - SHORE_Y);
+
+        drawGrassAndFlowers(t, wind, v);
+
+        // 9. Back Foliage Layer
+        drawFoliageLayer(backFoliage, t, wind, v, 0.84);
+
+        // 10. Volumetric Sun / Moon Rays
+        if (v.sunRays > 0.015) {
+          const rays = [
+            [305, 54, 505, 614, 655, 614, 425, 54],
+            [525, 74, 760, 614, 895, 614, 635, 74],
+            [165, 96, 335, 614, 435, 614, 245, 96]
+          ];
+          for (let i = 0; i < rays.length; i++) {
+            const r = rays[i];
+            const rayGrad = ctx.createLinearGradient(r[0], r[1], r[1], r[3]);
+            rayGrad.addColorStop(0, rgba(v.sunCore, v.sunRays * 0.72));
+            rayGrad.addColorStop(1, rgba(v.sunCore, 0));
+            ctx.fillStyle = rayGrad;
+            ctx.beginPath();
+            ctx.moveTo(r[0], r[1]);
+            ctx.lineTo(r[2], r[3]);
+            ctx.lineTo(r[4], r[5]);
+            ctx.lineTo(r[6], r[7]);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // 11. Realistic Lakeside Tree Trunk & Overhanging Branches
+        drawLakesideTree(v);
+
+        // 12. 3D Forward-and-Backward Swinging Couple
+        drawSwingingCouple3D(t, swingRad, v);
+
+        // 13. Front Canopy Foliage & Hanging Willow Vines
+        drawFoliageLayer(frontFoliage, t, wind, v, 0.96);
+        drawWeepingVines(t, wind, v);
+
+        // 14. Butterflies
+        if (v.butterflyCount > 0) {
+          drawButterflies(t, dt, v);
+        }
+
+        // 15. Seasonal Falling Petals / Leaves / Snowflakes / Motes
+        drawSeasonalParticles(t, wind, v);
+      }
+
+      // --- Drifting Clouds ---
+      function drawDriftingClouds(t, v) {
+        const drift = (t * 5.5) % (W + 360);
+        const cloudList = [
+          { x: 180, y: 88, rx: 135, ry: 27 },
+          { x: 600, y: 112, rx: 170, ry: 32 },
+          { x: 990, y: 78, rx: 140, ry: 24 }
+        ];
+        for (let i = 0; i < cloudList.length; i++) {
+          const c = cloudList[i];
+          const cx = ((c.x + drift) % (W + 360)) - 180;
+          const alpha = v.celestial === 'moon' ? 0.14 : 0.42;
+          const grad = ctx.createRadialGradient(cx, c.y, 10, cx, c.y, c.rx);
+          grad.addColorStop(0, rgba(v.sunCore, alpha));
+          grad.addColorStop(0.6, rgba(v.skyHorizon, alpha * 0.55));
+          grad.addColorStop(1, rgba(v.skyHorizon, 0));
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(cx, c.y, c.rx, c.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // --- Flying Birds ---
+      function drawBirds(t, v) {
+        const count = Math.min(birds.length, v.birdCount);
+        ctx.save();
+        ctx.strokeStyle = v.celestial === 'sunset' ? 'rgba(62, 36, 26, 0.78)' : 'rgba(28, 46, 68, 0.74)';
+        ctx.lineCap = 'round';
+
+        for (let i = 0; i < count; i++) {
+          const b = birds[i];
+          const bx = ((b.baseX + t * b.speed) % (W + 140)) - 70;
+          const by = b.baseY + Math.sin(t * 1.4 + b.phase) * 14 + b.flockOffset * 0.25;
+          const flap = Math.sin(t * b.wingSpeed + b.phase) * 7.5 * b.scale;
+          const span = 12 * b.scale;
+
+          ctx.lineWidth = 2.0 * b.scale;
+          ctx.beginPath();
+          ctx.moveTo(bx - span, by - flap);
+          ctx.quadraticCurveTo(bx - span * 0.45, by - flap * 0.55 - 3, bx, by);
+          ctx.quadraticCurveTo(bx + span * 0.45, by - flap * 0.55 - 3, bx + span, by - flap);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // --- Butterflies ---
+      function drawButterflies(t, dt, v) {
+        const count = Math.min(butterflies.length, v.butterflyCount);
+        for (let i = 0; i < count; i++) {
+          const bf = butterflies[i];
+          bf.x += (bf.vx + Math.sin(t * 2.1 + bf.wingPhase) * 18) * dt;
+          bf.y += (bf.vy + Math.cos(t * 2.8 + bf.wingPhase) * 14) * dt;
+
+          if (bf.x < 90) bf.x = 960;
+          if (bf.x > 960) bf.x = 90;
+          if (bf.y < 390) bf.y = 740;
+          if (bf.y > 740) bf.y = 390;
+
+          const wingScale = 0.25 + 0.75 * Math.abs(Math.sin(t * 13 + bf.wingPhase));
+          ctx.save();
+          ctx.translate(bf.x, bf.y);
+          ctx.fillStyle = rgba(bf.color, 0.92);
+          ctx.beginPath();
+          ctx.ellipse(-4 * wingScale, -2, 5.2 * wingScale, 3.4, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(4 * wingScale, -2, 5.2 * wingScale, 3.4, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // --- Grass Blades & Wildflowers ---
+      function drawGrassAndFlowers(t, wind, v) {
+        ctx.lineCap = 'round';
+        for (let i = 0; i < grassBlades.length; i++) {
+          const g = grassBlades[i];
+          const sway = g.lean + Math.sin(t * 2.2 + g.phase) * 3.5 + wind * 4.5;
+          ctx.strokeStyle = i % 2 === 0 ? rgba(v.grassBright, 0.72) : rgba(v.grassShadow, 0.52);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(g.x, g.y);
+          ctx.quadraticCurveTo(g.x + sway * 0.4, g.y - g.h * 0.55, g.x + sway, g.y - g.h);
+          ctx.stroke();
+
+          if (g.hasFlower && v.snowAmount < 0.35) {
+            const fx = g.x + sway;
+            const fy = g.y - g.h;
+            const flowerColors =
+              activeSeason === 'spring'
+                ? [[255, 190, 218], [255, 240, 150], [220, 195, 255]]
+                : activeSeason === 'autumn'
+                ? [[245, 158, 45], [220, 92, 36], [252, 210, 90]]
+                : [[255, 250, 210], [255, 214, 130], [255, 255, 255]];
+            ctx.fillStyle = rgba(flowerColors[g.flowerHue], 0.9);
+            ctx.beginPath();
+            ctx.arc(fx, fy, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // --- Realistic Lakeside Tree ---
+      function drawLakesideTree(v) {
+        ctx.save();
+
+        const trunkGrad = ctx.createLinearGradient(1040, 0, W, 0);
+        trunkGrad.addColorStop(0, rgba(v.trunkLight));
+        trunkGrad.addColorStop(0.35, rgba(v.trunkMid));
+        trunkGrad.addColorStop(1, rgba(v.trunkDark));
+        ctx.fillStyle = trunkGrad;
+
+        ctx.beginPath();
+        ctx.moveTo(1030, 730);
+        ctx.quadraticCurveTo(1078, 714, 1092, 630);
+        ctx.quadraticCurveTo(1110, 450, 1100, 240);
+        ctx.lineTo(1092, 0);
+        ctx.lineTo(W, 0);
+        ctx.lineTo(W, 745);
+        ctx.quadraticCurveTo(1176, 755, 1108, 735);
+        ctx.quadraticCurveTo(1065, 742, 1030, 730);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bark Furrows
+        ctx.strokeStyle = rgba(v.trunkDark, 0.54);
+        ctx.lineWidth = 2.8;
+        for (let i = 0; i < 11; i++) {
+          const bx = 1108 + i * 15;
+          ctx.beginPath();
+          ctx.moveTo(bx - 8, 725);
+          ctx.quadraticCurveTo(bx + Math.sin(i * 1.4) * 10, 475, bx - 2, 135);
+          ctx.stroke();
+        }
+
+        // Moss Highlight
+        ctx.strokeStyle = rgba(v.mossColor, 0.45);
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(1094, 635);
+        ctx.quadraticCurveTo(1112, 450, 1102, 245);
+        ctx.stroke();
+
+        // Main Overhanging Branch
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = rgba(v.trunkDark);
+        ctx.lineWidth = 32;
+        ctx.beginPath();
+        ctx.moveTo(1126, 195);
+        ctx.quadraticCurveTo(765, 88, 385, 116);
+        ctx.quadraticCurveTo(160, 134, -26, 190);
+        ctx.stroke();
+
+        // Sunlit Top Edge of Branch
+        ctx.strokeStyle = rgba(v.trunkLight, 0.85);
+        ctx.lineWidth = 8.5;
+        ctx.beginPath();
+        ctx.moveTo(1118, 182);
+        ctx.quadraticCurveTo(765, 75, 385, 104);
+        ctx.quadraticCurveTo(160, 122, -20, 178);
+        ctx.stroke();
+
+        // Secondary Branches
+        ctx.strokeStyle = rgba(v.trunkMid);
+        ctx.lineWidth = 16;
+        ctx.beginPath();
+        ctx.moveTo(985, 148);
+        ctx.quadraticCurveTo(812, 54, 570, 42);
+        ctx.moveTo(602, 106);
+        ctx.quadraticCurveTo(418, 56, 195, 64);
+        ctx.stroke();
+
+        // Winter Snow on Branches
+        if (v.snowAmount > 0.2) {
+          ctx.strokeStyle = rgba([238, 246, 255], v.snowAmount * 0.92);
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(1108, 178);
+          ctx.quadraticCurveTo(765, 71, 385, 100);
+          ctx.quadraticCurveTo(164, 118, 14, 172);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // --- 3D Forward-and-Backward Swinging Couple (Back-View Facing Lake) ---
+      function drawSwingingCouple3D(t, swingRad, v) {
+        const pivotX = 635;
+        const pivotY = 106;
+        const baseRopeLen = 468;
+
+        const depthFactor = Math.sin(swingRad);
+        const scale3D = 1 + depthFactor * 0.24;
+        const seatX = pivotX + Math.sin(swingRad * 0.35) * 26;
+        const seatY = pivotY + baseRopeLen * Math.cos(swingRad * 0.85) + depthFactor * 42;
+
+        const halfSpan = 108 * scale3D;
+        const leftSeatX = seatX - halfSpan;
+        const rightSeatX = seatX + halfSpan;
+        const leftSeatY = seatY;
+        const rightSeatY = seatY;
+
+        // 1. Ground Shadow under Swing
+        const shadowY = 668 + depthFactor * 28;
+        const shadowRx = 128 * scale3D;
+        const shadowRy = 22 * scale3D;
+        const shadowGrad = ctx.createRadialGradient(seatX, shadowY, 10, seatX, shadowY, shadowRx);
+        shadowGrad.addColorStop(0, 'rgba(6, 12, 18, 0.42)');
+        shadowGrad.addColorStop(1, 'rgba(6, 12, 18, 0)');
+        ctx.fillStyle = shadowGrad;
+        ctx.beginPath();
+        ctx.ellipse(seatX, shadowY, shadowRx, shadowRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Twin Swing Ropes from Branch
+        ctx.strokeStyle = '#d6b47c';
+        ctx.lineWidth = 3.2 * scale3D;
+        ctx.beginPath();
+        ctx.moveTo(pivotX - 96, pivotY - 2);
+        ctx.lineTo(leftSeatX, leftSeatY);
+        ctx.moveTo(pivotX + 96, pivotY - 4);
+        ctx.lineTo(rightSeatX, rightSeatY);
+        ctx.stroke();
+
+        // 3. Detailed Couple Seated Side-by-Side (Back-View Facing the Lake)
+        ctx.save();
+        ctx.translate(seatX, seatY);
+        ctx.scale(scale3D, scale3D);
+
+        const legSwing = Math.sin(swingRad) * 9;
+        const hairFlow = Math.sin(t * 2.4 - swingRad * 2.0) * 7.5;
+        const winter = v.winterClothes;
+
+        // --- MALE PARTNER (Left Side - Natural Back View Facing Lake) ---
+        ctx.fillStyle = '#172033';
+        ctx.beginPath();
+        ctx.roundRect(-55, 8, 17, 36 + legSwing * 0.35, 6);
+        ctx.roundRect(-33, 8, 17, 36 + legSwing * 0.35, 6);
+        ctx.fill();
+
+        ctx.fillStyle = winter > 0.5 ? '#334155' : '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(-46.5, 45 + legSwing * 0.35, 9.5, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(-24.5, 45 + legSwing * 0.35, 9.5, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const maleTop = lerpColor([64, 122, 192], [30, 58, 95], winter);
+        const maleTopShade = lerpColor([42, 86, 146], [18, 38, 66], winter);
+        ctx.strokeStyle = rgba(maleTopShade, 0.96);
+        ctx.lineWidth = 10.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-58, -48);
+        ctx.quadraticCurveTo(-82, -24, -112, -3);
+        ctx.stroke();
+
+        ctx.fillStyle = '#dfa88a';
+        ctx.beginPath();
+        ctx.arc(-113, -3, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        const maleGrad = ctx.createLinearGradient(-62, -62, -10, 8);
+        maleGrad.addColorStop(0, rgba(maleTop));
+        maleGrad.addColorStop(0.65, rgba(maleTopShade));
+        maleGrad.addColorStop(1, 'rgba(15, 28, 48, 0.96)');
+        ctx.fillStyle = maleGrad;
+        ctx.beginPath();
+        ctx.roundRect(-62, -60, 52, 65, 16);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-36, -54);
+        ctx.lineTo(-36, 2);
+        ctx.stroke();
+
+        if (winter > 0.35) {
+          ctx.fillStyle = `rgba(226, 232, 240, ${winter.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.roundRect(-52, -64, 32, 11, 5);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#dfa88a';
+        ctx.beginPath();
+        ctx.roundRect(-42, -72, 12, 12, 4);
+        ctx.fill();
+
+        const maleHairGrad = ctx.createRadialGradient(-40, -90, 4, -36, -84, 18);
+        maleHairGrad.addColorStop(0, '#3a2a22');
+        maleHairGrad.addColorStop(1, '#18110e');
+        ctx.fillStyle = maleHairGrad;
+        ctx.beginPath();
+        ctx.arc(-36, -85, 16.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-47, -80);
+        ctx.lineTo(-44, -69);
+        ctx.lineTo(-28, -69);
+        ctx.lineTo(-25, -80);
+        ctx.closePath();
+        ctx.fill();
+
+        if (winter > 0.4) {
+          ctx.fillStyle = `rgba(51, 65, 85, ${winter.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(-36, -88, 17, Math.PI * 0.92, Math.PI * 2.08);
+          ctx.fill();
+        }
+
+        // --- FEMALE PARTNER (Right Side - Natural Back View Facing Lake) ---
+        ctx.fillStyle = '#e7b396';
+        ctx.beginPath();
+        ctx.roundRect(15, 9, 13.5, 34 + legSwing * 0.35, 6);
+        ctx.roundRect(35, 9, 13.5, 34 + legSwing * 0.35, 6);
+        ctx.fill();
+
+        ctx.fillStyle = winter > 0.5 ? '#7f1d1d' : '#f472b6';
+        ctx.beginPath();
+        ctx.ellipse(21.7, 44 + legSwing * 0.35, 8.8, 4.6, 0, 0, Math.PI * 2);
+        ctx.ellipse(41.7, 44 + legSwing * 0.35, 8.8, 4.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.rotate(-0.06);
+
+        const dressMain = lerpColor([232, 106, 138], [159, 44, 68], winter);
+        const dressShade = lerpColor([186, 68, 102], [116, 28, 48], winter);
+        ctx.strokeStyle = rgba(dressShade, 0.96);
+        ctx.lineWidth = 9.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(46, -44);
+        ctx.quadraticCurveTo(72, -22, 110, -3);
+        ctx.stroke();
+
+        ctx.fillStyle = '#dfa88a';
+        ctx.beginPath();
+        ctx.arc(111, -3, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = rgba(dressMain, 0.95);
+        ctx.lineWidth = 8.5;
+        ctx.beginPath();
+        ctx.moveTo(14, -44);
+        ctx.quadraticCurveTo(2, -24, -10, -14);
+        ctx.stroke();
+
+        const dressGrad = ctx.createLinearGradient(8, -56, 58, 12);
+        dressGrad.addColorStop(0, rgba(dressMain));
+        dressGrad.addColorStop(1, rgba(dressShade));
+        ctx.fillStyle = dressGrad;
+        ctx.beginPath();
+        ctx.moveTo(14, -54);
+        ctx.lineTo(48, -54);
+        ctx.lineTo(62, 12);
+        ctx.lineTo(4, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(25, -22);
+        ctx.lineTo(20, 10);
+        ctx.moveTo(38, -22);
+        ctx.lineTo(43, 10);
+        ctx.stroke();
+
+        if (winter > 0.35) {
+          ctx.fillStyle = `rgba(255, 241, 242, ${winter.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.roundRect(17, -58, 28, 10, 5);
+          ctx.fill();
+        }
+
+        const femaleHairGrad = ctx.createLinearGradient(16, -94, 48, -14);
+        femaleHairGrad.addColorStop(0, '#4a281b');
+        femaleHairGrad.addColorStop(0.5, '#331a11');
+        femaleHairGrad.addColorStop(1, '#1e0f0a');
+        ctx.fillStyle = femaleHairGrad;
+
+        ctx.beginPath();
+        ctx.arc(31, -80, 15.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(16, -82);
+        ctx.bezierCurveTo(10, -56, 12 + hairFlow * 0.45, -34, 17 + hairFlow * 0.75, -16);
+        ctx.quadraticCurveTo(31 + hairFlow * 0.85, -11, 45 + hairFlow, -17);
+        ctx.bezierCurveTo(50 + hairFlow * 0.45, -36, 51, -56, 46, -82);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 214, 186, 0.16)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(26, -86);
+        ctx.quadraticCurveTo(23 + hairFlow * 0.35, -52, 25 + hairFlow * 0.7, -20);
+        ctx.moveTo(35, -86);
+        ctx.quadraticCurveTo(37 + hairFlow * 0.35, -52, 38 + hairFlow * 0.8, -20);
+        ctx.stroke();
+
+        if (winter <= 0.4) {
+          ctx.fillStyle = activeSeason === 'spring' ? '#f472b6' : activeSeason === 'autumn' ? '#f59e0b' : '#fda4af';
+          ctx.beginPath();
+          ctx.ellipse(27, -68, 4.5, 2.5, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(35, -68, 4.5, 2.5, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (winter > 0.4) {
+          ctx.fillStyle = `rgba(225, 29, 72, ${winter.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(31, -83, 15.6, Math.PI * 0.9, Math.PI * 2.1);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(31, -100, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // Hands Holding Together Behind/Between Them
+        ctx.fillStyle = '#dfa88a';
+        ctx.beginPath();
+        ctx.arc(-8, -13, 5.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // 4. Wooden Swing Plank & Rope Knots
+        const plankW = (rightSeatX - leftSeatX) + 34 * scale3D;
+        const plankH = 12.5 * scale3D;
+        const plankGrad = ctx.createLinearGradient(0, seatY, 0, seatY + plankH);
+        plankGrad.addColorStop(0, '#c68e53');
+        plankGrad.addColorStop(0.55, '#8c5a2b');
+        plankGrad.addColorStop(1, '#583416');
+        ctx.fillStyle = plankGrad;
+        ctx.beginPath();
+        ctx.roundRect(seatX - plankW * 0.5, seatY, plankW, plankH, 4.5 * scale3D);
+        ctx.fill();
+
+        if (v.snowAmount > 0.25) {
+          ctx.fillStyle = rgba([240, 248, 255], v.snowAmount * 0.85);
+          ctx.fillRect(seatX - plankW * 0.44, seatY - 2 * scale3D, plankW * 0.88, 3.2 * scale3D);
+        }
+
+        ctx.fillStyle = '#e2be7d';
+        ctx.beginPath();
+        ctx.arc(leftSeatX, leftSeatY + 2 * scale3D, 4.4 * scale3D, 0, Math.PI * 2);
+        ctx.arc(rightSeatX, rightSeatY + 2 * scale3D, 4.4 * scale3D, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // --- Layered Canopy Foliage with Depth Shading ---
+      function drawFoliageLayer(clusters, t, wind, v, opacity) {
+        const activeCount = Math.floor(clusters.length * v.leafDensity);
+        for (let i = 0; i < activeCount; i++) {
+          const c = clusters[i];
+          const swayX = Math.sin(t * 1.45 + c.phase) * 5.2 + wind * 8.5;
+          const swayY = Math.cos(t * 1.15 + c.phase) * 2.2;
+          const col = v.foliage[c.ci];
+
+          ctx.save();
+          ctx.translate(c.x + swayX, c.y + swayY);
+          ctx.rotate(c.rot);
+          const leafGrad = ctx.createRadialGradient(-c.rx * 0.2, -c.ry * 0.25, 2, 0, 0, c.rx);
+          leafGrad.addColorStop(0, rgba(col, opacity));
+          leafGrad.addColorStop(1, rgba(col, opacity * 0.72));
+          ctx.fillStyle = leafGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, c.rx, c.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // --- Hanging Willow Vines ---
+      function drawWeepingVines(t, wind, v) {
+        const densityScale = 0.24 + v.leafDensity * 0.76;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < vines.length; i++) {
+          const vn = vines[i];
+          const tipX = vn.x + Math.sin(t * 1.35 + vn.phase) * 14 + wind * 20;
+          const len = vn.len * densityScale;
+          const col = v.foliage[vn.ci];
+
+          ctx.strokeStyle = rgba(col, 0.76);
+          ctx.lineWidth = vn.thickness;
+          ctx.beginPath();
+          ctx.moveTo(vn.x, vn.y);
+          ctx.quadraticCurveTo(vn.x + (tipX - vn.x) * 0.35, vn.y + len * 0.52, tipX, vn.y + len);
+          ctx.stroke();
+
+          if (v.leafDensity > 0.35) {
+            ctx.fillStyle = rgba(col, 0.85);
+            for (let s = 0.25; s <= 0.95; s += 0.24) {
+              const lx = vn.x + (tipX - vn.x) * (s * s);
+              const ly = vn.y + len * s;
+              ctx.beginPath();
+              ctx.ellipse(lx, ly, 4.0, 2.2, 0.4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      // --- Seasonal Particles (Petals, Leaves, Snow, Motes) ---
+      function drawSeasonalParticles(t, wind, v) {
+        const mode = v.particleMode;
+        const activeParticles = mode === 'motes' ? 42 : particles.length;
+
+        for (let i = 0; i < activeParticles; i++) {
+          const p = particles[i];
+
+          if (mode === 'snow') {
+            p.x += (p.vx * 0.48 + Math.sin(t * 1.4 + p.phase) * 0.65 + wind * 0.5);
+            p.y += p.vy * 0.9;
+          } else if (mode === 'leaves' || mode === 'petals') {
+            p.x += (p.vx * 1.15 + Math.sin(t * 1.9 + p.phase) * 1.25 + wind * 1.3);
+            p.y += p.vy * 0.95;
+            p.rot += p.vrot;
+          } else {
+            p.x += Math.sin(t * 0.85 + p.phase) * 0.45;
+            p.y += Math.cos(t * 1.15 + p.phase) * 0.38;
+          }
+
+          if (p.x < -24) p.x = W + 24;
+          if (p.x > W + 24) p.x = -24;
+          if (p.y > H + 24) {
+            p.y = -18;
+            p.x = Math.random() * W;
+          }
+
+          if (mode === 'snow') {
+            ctx.fillStyle = 'rgba(244, 250, 255, 0.9)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.92, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (mode === 'leaves' || mode === 'petals') {
+            const col = mode === 'petals' ? v.particleColor : v.foliage[p.ci];
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = rgba(col, 0.92);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size * 1.65, p.size * 0.85, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            const glow = 0.28 + 0.55 * Math.sin(t * 2.4 + p.phase);
+            ctx.fillStyle = rgba(v.particleColor, Math.max(0.08, glow));
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.82, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // --- UI Synchronization ---
+      function syncSeasonUI(seasonKey) {
+        const s = SEASONS[seasonKey];
+        if (!s) return;
+
+        document.documentElement.style.setProperty('--season-accent', s.accent);
+        document.documentElement.style.setProperty('--season-glow', s.glow);
+        document.documentElement.style.setProperty('--season-btn-start', s.btnStart);
+        document.documentElement.style.setProperty('--season-btn-end', s.btnEnd);
+        document.documentElement.style.setProperty('--season-btn-text', s.btnText);
+
+        activeSeasonBadge.textContent = s.name;
+        sceneMoodLabel.textContent = s.mood;
+        sceneMoodDot.className = `w-2 h-2 rounded-full ${s.dotClass} shrink-0`;
+
+        seasonButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.season === seasonKey);
+        });
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function applyNamesSeasonAndSong() {
+        const mName = maleInput.value.trim() || 'Adam';
+        const fName = femaleInput.value.trim() || 'Eve';
+
+        bannerMale.textContent = mName;
+        bannerFemale.textContent = fName;
+
+        activeSeason = pendingSeason;
+        syncSeasonUI(activeSeason);
+
+        const chosenPath = songSelectDropdown.value;
+        const chosenLabel = songSelectDropdown.options[songSelectDropdown.selectedIndex].text;
+
+        if (!chosenPath) {
+          bgMusicPlayer.pause();
+          bgMusicPlayer.removeAttribute('src');
+          bgMusicPlayer.load();
+          activeSongPath = '';
+          updateMusicButtonUI();
+          statusText.innerHTML = `Updated for <span class="text-white font-semibold">${escapeHtml(mName)} &amp; ${escapeHtml(fName)}</span> (${SEASONS[activeSeason].name}, Silent).`;
+          setDockCollapsed(true);
+          return;
+        }
+
+        if (activeSongPath !== chosenPath) {
+          activeSongPath = chosenPath;
+          bgMusicPlayer.src = chosenPath;
+          bgMusicPlayer.load();
+        }
+
+        updateMusicButtonUI();
+        bgMusicPlayer.play()
+          .then(() => {
+            updateMusicButtonUI();
+            statusText.innerHTML = `Playing <span class="text-emerald-300 font-semibold">${escapeHtml(chosenLabel)}</span> for <span class="text-white font-semibold">${escapeHtml(mName)} &amp; ${escapeHtml(fName)}</span>.`;
+            setDockCollapsed(true);
+          })
+          .catch(() => {
+            updateMusicButtonUI();
+            statusText.innerHTML = `Updated scene! Add <span class="text-amber-300 font-semibold">${escapeHtml(chosenPath)}</span> in your repo to hear music.`;
+            setDockCollapsed(true);
+          });
+      }
+
+      seasonButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pendingSeason = btn.dataset.season;
+          seasonButtons.forEach((b) => b.classList.toggle('active', b === btn));
+          statusText.innerHTML = `Selected <span class="text-white font-semibold">${SEASONS[pendingSeason].name}</span> — tap <span class="text-white font-semibold">OK</span> to apply.`;
+        });
+      });
+
+      confirmOkBtn.addEventListener('click', () => {
+        autoCycle = false;
+        autoCycleBtn.textContent = 'Auto: Off';
+        applyNamesSeasonAndSong();
+      });
+
+      [maleInput, femaleInput].forEach((inp) => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            applyNamesSeasonAndSong();
+          }
+        });
+      });
+
+      autoCycleBtn.addEventListener('click', () => {
+        autoCycle = !autoCycle;
+        autoTimer = 0;
+        autoCycleBtn.textContent = autoCycle ? 'Auto: On' : 'Auto: Off';
+        if (autoCycle) {
+          statusText.textContent = 'Auto season cycling enabled.';
+        }
+      });
+
+      // --- Main Animation Loop ---
+      let lastTime = 0;
+      let simTime = 0;
+
+      function animate(now) {
+        const dt = lastTime ? Math.min(0.05, (now - lastTime) * 0.001) : 0.016;
+        lastTime = now;
+        simTime += dt;
+
+        if (autoCycle) {
+          autoTimer += dt;
+          if (autoTimer >= 7.0) {
+            autoTimer = 0;
+            const idx = (SEASON_ORDER.indexOf(activeSeason) + 1) % SEASON_ORDER.length;
+            activeSeason = SEASON_ORDER[idx];
+            pendingSeason = activeSeason;
+            syncSeasonUI(activeSeason);
+          }
+        }
+
+        updateVisualInterpolation(dt);
+        const swingRad = Math.sin(simTime * 1.48) * 0.24;
+        drawScene(simTime, swingRad, dt);
+
+        requestAnimationFrame(animate);
+      }
+
+      // --- Immediate Boot & Window Onload ---
+      syncSeasonUI(activeSeason);
+      drawScene(0, 0, 0.016);
+
+      // Attempt Screen Orientation Lock to Landscape on Mobile Browsers
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+
+      window.onload = function () {
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
